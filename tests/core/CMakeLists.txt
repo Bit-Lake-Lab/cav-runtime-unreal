@@ -5,7 +5,7 @@
 #
 # With -DCAV_LIBRARY=<the runtime library> the real runtime is tested too: it downloads a model
 # of 90 MB into CAV_DATA. -DCAV_BUNDLE=<folder from scripts/bundle-model.py> adds the bundled
-# models.
+# models; several folders go in one list, separated by semicolons.
 cmake_minimum_required(VERSION 3.16)
 project(cav_unreal_core CXX)
 
@@ -17,7 +17,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(CAV_LIBRARY "" CACHE FILEPATH "The CAV Runtime library to test with")
 set(CAV_DATA "${CMAKE_BINARY_DIR}/data" CACHE PATH "Where the runtime keeps its models")
-set(CAV_BUNDLE "" CACHE PATH "Bundled models")
+set(CAV_BUNDLE "" CACHE STRING "Folders of bundled models")
 set(CAV_SANITIZE "" CACHE STRING "For instance address,undefined or thread")
 
 find_package(Threads REQUIRED)

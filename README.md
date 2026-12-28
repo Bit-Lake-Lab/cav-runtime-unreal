@@ -8,14 +8,13 @@ yet**: see [what has been tested](#platforms).
 
 ## Install
 
-Download the plugin from the [releases](https://github.com/Bit-Lake-Lab/cav-unreal/releases), put
+Download the plugin from the [releases](https://github.com/Bit-Lake-Lab/cav-runtime-unreal/releases), put
 its `CavRuntime` folder in your project's `Plugins` folder and open the project. It ships as
 source, so the project needs a C++ toolchain; a Blueprint-only project gets one by adding any C++
 class.
 
 This repository does not have the native libraries. In a copy of it, run
-`python3 scripts/fetch-natives.py` first. While the repository is private, that takes a token in
-`GITHUB_TOKEN`, or the GitHub CLI signed in.
+`python3 scripts/fetch-natives.py` first.
 
 ## Use
 
@@ -85,9 +84,14 @@ the game, and how many calls run at once. A model comes from one of these:
   2. Set *Bundled Models Directory* to `CavModels`.
   3. Add `CavModels` to *Packaging > Additional Non-Asset Directories To Copy*.
 
+  With `--converted FOLDER` it takes models of your own too.
+
   The plugin copies the models to the player's folder the first time, so they take their size
   twice on disk.
 - **A CAVS DB repository** of yours, in *Source*: a URL or a folder. It replaces the bundled models.
+
+**[Use your own models](docs/converted-models.md)**: convert one from Hugging Face, MLX, PyTorch or
+GGUF with the CavChat app, try it in the editor and ship it with the game.
 
 Models live in `Saved/CavRuntime`, or the game's folder for downloads on Android and iOS. Only one
 process can use the folder at a time: a second copy of the game on the same machine gets an error.
@@ -176,6 +180,6 @@ that version of the engine.
 ## Licence
 
 The code is under the [Apache License 2.0](LICENSE). The CAV Runtime libraries have
-[their own terms](LICENSE-BINARIES.md), still a draft, and include the software listed, with its
+[their own terms](LICENSE-BINARIES.md), and include the software listed, with its
 licences, in [THIRD-PARTY-NOTICES.txt](Source/ThirdParty/CavRuntimeLibrary/THIRD-PARTY-NOTICES.txt):
 your game must carry those notices too.
