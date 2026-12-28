@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "A blacksmith who talks and decides what to do, with the CAV Runtime plugin.",
+	"Modules": [
+		{
+			"Name": "NpcDemo",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"AdditionalPluginDirectories": [
+		"../.."
+	],
+	"Plugins": [
+		{
+			"Name": "CavRuntime",
+			"Enabled": true
+		}
+	]
+}

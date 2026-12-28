@@ -1,0 +1,42 @@
+{
+  "runtime": "0.10.0",
+  "built_from": "6cec8b80d0d50ea97be863725cdd443af1bd4200",
+  "platforms": {
+    "Mac": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-unreal/releases/download/runtime-0.10.0/cav-runtime-natives-0.10.0-darwin-arm64.tar.gz",
+      "sha256": "da52c0738dd5cf42b72fe8c517150b829993ff3f05fc8bab5df162d6da71d10e",
+      "member": "libmesh_ffi.dylib",
+      "path": "Mac/libmesh_ffi.dylib"
+    },
+    "Win64": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-unreal/releases/download/runtime-0.10.0/cav-runtime-natives-0.10.0-win32-x64.zip",
+      "sha256": "d162accd7dd877e51bec2ed57e80b3f23cb5a6cac3495e995be9e6960e1dd9c9",
+      "member": "mesh_ffi.dll",
+      "path": "Win64/mesh_ffi.dll"
+    },
+    "Linux": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-unreal/releases/download/runtime-0.10.0/cav-runtime-natives-0.10.0-linux-x64.tar.gz",
+      "sha256": "bf72bd532a8cd06a5665dd8e342703f6205822156c0639713e7636197bdcdf4d",
+      "member": "libmesh_ffi.so",
+      "path": "Linux/libmesh_ffi.so"
+    },
+    "LinuxArm64": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-unreal/releases/download/runtime-0.10.0/cav-runtime-natives-0.10.0-linux-arm64.tar.gz",
+      "sha256": "60543523c9d3cf4073bf0b470aba26c8cc92fa4ab43e4ca77595faa1b3ee5800",
+      "member": "libmesh_ffi.so",
+      "path": "LinuxArm64/libmesh_ffi.so"
+    },
+    "Android": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-unreal/releases/download/runtime-0.10.0/cav-runtime-natives-0.10.0-android.tar.gz",
+      "sha256": "feb03bc454a850d743f25d678bf88b7a29359118d9be7cce89fba392201d56f2",
+      "member": "android/arm64-v8a/libmesh_ffi.so",
+      "path": "Android/arm64-v8a/libmesh_ffi.so"
+    },
+    "IOS": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-unreal/releases/download/runtime-0.10.0/cav-runtime-natives-0.10.0-ios.tar.gz",
+      "sha256": "b4b744c6c976adb28a742d6110a4c77bc716f8e295b6958827684372af68d1dd",
+      "member": "ios-arm64/libmesh_ffi.a",
+      "path": "IOS/libmesh_ffi.a"
+    }
+  }
+}
