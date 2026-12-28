@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Bit Lake Lab LLC. Licensed under the Apache License, Version 2.0. -->
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+	<init>
+		<log text="CavRuntime: adding libmesh_ffi.so for $S(Architecture)"/>
+	</init>
+	<!-- After ndk-build, which empties libs/. The plugin opens the library by its name, so
+	     nothing has to be loaded from Java. -->
+	<resourceCopies>
+		<isArch arch="arm64-v8a">
+			<copyFile src="$S(PluginDir)/lib/Android/arm64-v8a/libmesh_ffi.so"
+			          dst="$S(BuildDir)/libs/arm64-v8a/libmesh_ffi.so"/>
+		</isArch>
+	</resourceCopies>
+	<!-- To download models. -->
+	<androidManifestUpdates>
+		<addPermission android:name="android.permission.INTERNET"/>
+	</androidManifestUpdates>
+</root>

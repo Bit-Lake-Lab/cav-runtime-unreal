@@ -1,0 +1,32 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "CAV Runtime",
+	"Description": "AI models inside the game, on the player's machine: streaming chat, typed decisions, embeddings, speech to text and text to speech.",
+	"Category": "AI",
+	"CreatedBy": "Bit Lake Lab",
+	"CreatedByURL": "https://bitlakelab.com",
+	"DocsURL": "https://github.com/Bit-Lake-Lab/cav-unreal",
+	"MarketplaceURL": "",
+	"SupportURL": "https://github.com/Bit-Lake-Lab/cav-unreal/issues",
+	"EnabledByDefault": true,
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "CavRuntime",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"PlatformAllowList": [
+				"Win64",
+				"Mac",
+				"Linux",
+				"LinuxArm64",
+				"Android",
+				"IOS"
+			]
+		}
+	]
+}

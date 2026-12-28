@@ -1,0 +1,15 @@
+/Source/ThirdParty/CavRuntimeLibrary/lib/
+/dist/
+/build/
+/tests/build/
+/Binaries/
+/Intermediate/
+/Saved/
+/Examples/*/Binaries/
+/Examples/*/Intermediate/
+/Examples/*/Saved/
+/Examples/*/DerivedDataCache/
+/Examples/*/Content/CavModels/
+__pycache__/
+.claude/
+.DS_Store

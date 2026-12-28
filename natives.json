@@ -1,0 +1,42 @@
+{
+  "runtime": "0.9.22",
+  "built_from": "9af52bf3a3541cb6325ba4d8ffd0fd276749dab0",
+  "platforms": {
+    "Mac": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-runtime-sdks/releases/download/runtime-0.9.22/cav-runtime-natives-0.9.22-darwin-arm64.tar.gz",
+      "sha256": "d25f01ca1344525e9169d242f1a35c82532cac1842e9ae9da685b018716d6dc8",
+      "member": "libmesh_ffi.dylib",
+      "path": "Mac/libmesh_ffi.dylib"
+    },
+    "Win64": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-runtime-sdks/releases/download/runtime-0.9.22/cav-runtime-natives-0.9.22-win32-x64.zip",
+      "sha256": "418e277f10f58f442bde855eeaeacb04d1918be623afc282bf6fb351722d94fa",
+      "member": "mesh_ffi.dll",
+      "path": "Win64/mesh_ffi.dll"
+    },
+    "Linux": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-runtime-sdks/releases/download/runtime-0.9.22/cav-runtime-natives-0.9.22-linux-x64.tar.gz",
+      "sha256": "cd8a538146eab2af50c09e7a2f5bd17c72a93d35b53c104b3d8dc19aeae62f7c",
+      "member": "libmesh_ffi.so",
+      "path": "Linux/libmesh_ffi.so"
+    },
+    "LinuxArm64": {
+      "url": "https://github.com/Bit-Lake-Lab/cav-runtime-sdks/releases/download/runtime-0.9.22/cav-runtime-natives-0.9.22-linux-arm64.tar.gz",
+      "sha256": "751ccc67ceea9168dd8606583db74f2990ccdad2d36d8a11ccce2c50d28b6174",
+      "member": "libmesh_ffi.so",
+      "path": "LinuxArm64/libmesh_ffi.so"
+    },
+    "Android": {
+      "url": "https://github.com/Bit-Lake-Lab/cavs-kmp/releases/download/v0.2.1/cavs-kmp-natives-0.2.1-android.tar.gz",
+      "sha256": "8e88d47e08c18ab829f4a5ae9be366a3017b9c638ce9ed5ea547b2ba2a13965a",
+      "member": "android/arm64-v8a/libmesh_ffi.so",
+      "path": "Android/arm64-v8a/libmesh_ffi.so"
+    },
+    "IOS": {
+      "url": "https://github.com/Bit-Lake-Lab/cavs-kmp/releases/download/v0.2.1/cavs-kmp-natives-0.2.1-ios.tar.gz",
+      "sha256": "3d101dd0b979beca6bf9fbe609550891cc034cd48ea486307a61afec21f6cab4",
+      "member": "ios-arm64/libmesh_ffi.a",
+      "path": "IOS/libmesh_ffi.a"
+    }
+  }
+}

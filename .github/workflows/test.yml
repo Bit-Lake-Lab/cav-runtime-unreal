@@ -1,0 +1,37 @@
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Unreal Engine is not here: this tests the engine-free core with the real runtime, and reads the
+# engine layer against stubs. See "Building and testing" in the README for the rest.
+jobs:
+  core:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, platform: Linux, library: Linux/libmesh_ffi.so }
+          - { os: windows-latest, platform: Win64, library: Win64/mesh_ffi.dll }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/fetch-natives.py --platform ${{ matrix.platform }}
+      - run: python scripts/bundle-model.py smollm-135m --out build/bundle
+      - run: >
+          cmake -S tests/core -B tests/build
+          -DCAV_LIBRARY="$PWD/Source/ThirdParty/CavRuntimeLibrary/lib/${{ matrix.library }}"
+          -DCAV_BUNDLE="$PWD/build/bundle"
+      - run: cmake --build tests/build --config Release --parallel 4
+      - run: ctest --test-dir tests/build -C Release --output-on-failure
+      - if: runner.os == 'Linux'
+        run: python tests/check_unreal.py --cxx clang++
