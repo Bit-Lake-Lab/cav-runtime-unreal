@@ -124,7 +124,7 @@ FString ATalkingNpc::GetActionText() const
 {
 	if (!bDecideReady)
 	{
-		return TEXT("(no model that decides is set)");
+		return TEXT("(nothing: no model that decides is ready)");
 	}
 	const TCHAR* const Name = Action == ENpcAction::Trade ? TEXT("trade")
 		: Action == ENpcAction::Attack ? TEXT("attack")

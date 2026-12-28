@@ -18,8 +18,8 @@ enum class ENpcAction : uint8
 
 /**
  * A character who answers the player with words, as the model writes them, and then chooses what
- * to do. The words come from a chat; the action from Decide where there is a model for it, which
- * can only answer one of the actions there are, with how sure it is.
+ * to do. The words come from a chat; the action from Decide, which can only
+ * answer one of the actions there are, with how sure it is.
  */
 UCLASS()
 class ATalkingNpc : public AActor
@@ -31,9 +31,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Npc")
 	FString ChatModel = TEXT("smollm-135m");
 
-	/** The catalog model that decides. Empty: the character only talks. It takes CAV Runtime 0.10.0. */
+	/** The catalog model that decides. A small chat model is no judge: this one is made to decide.
+	 *  Empty: the character only talks. */
 	UPROPERTY(EditAnywhere, Category = "Npc")
-	FString DecideModel;
+	FString DecideModel = TEXT("tev1-0.8b");
 
 	UPROPERTY(EditAnywhere, Category = "Npc", meta = (MultiLine = "true"))
 	FString Persona = TEXT("You are Brann, a gruff village blacksmith. Answer in one or two short sentences.");

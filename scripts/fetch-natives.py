@@ -7,6 +7,9 @@
     python3 scripts/fetch-natives.py --from DIR            # archives already downloaded
     python3 scripts/fetch-natives.py --use Mac=PATH        # a library built elsewhere, unchecked
 
+While the repository that has them is private, downloading takes a token that can read it, in
+GITHUB_TOKEN or GH_TOKEN, or the GitHub CLI signed in.
+
 The iOS library is static. It is linked into the game's executable, so its symbols other than
 the C API (it carries SQLite and Zstandard, as other plugins may) are hidden here first. That
 takes Xcode: on other systems the iOS library is skipped.
@@ -14,17 +17,21 @@ takes Xcode: on other systems the iOS library is skipped.
 import argparse
 import hashlib
 import json
+import os
+import re
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = ROOT / "Source/ThirdParty/CavRuntimeLibrary"
+RECORD = LIBRARY / "lib/fetched.json"  # what scripts/package.py checks: {platform: [runtime commit, SHA-256]}
 
 
 def sha256(path: Path) -> str:
@@ -35,9 +42,42 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def download(url: str, out: Path) -> None:
+    def get(request) -> None:
+        with urllib.request.urlopen(request) as r, out.open("wb") as f:
+            shutil.copyfileobj(r, f)
+
+    try:
+        return get(url)
+    except urllib.error.HTTPError as e:
+        # What GitHub answers for a private repository.
+        parts = re.fullmatch(r"https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/([^/]+)", url)
+        if e.code != 404 or not parts:
+            raise
+    repo, tag, name = parts.groups()
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if token:
+
+        def api(address: str, accept: str) -> urllib.request.Request:
+            request = urllib.request.Request(address, headers={"Accept": accept})
+            # Not sent to the storage that the download is redirected to.
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
+            return request
+
+        with urllib.request.urlopen(api(f"https://api.github.com/repos/{repo}/releases/tags/{tag}", "application/vnd.github+json")) as r:
+            assets = {a["name"]: a["url"] for a in json.load(r)["assets"]}
+        if name not in assets:
+            raise SystemExit(f"the release {tag} of {repo} has no {name}")
+        return get(api(assets[name], "application/octet-stream"))
+    if shutil.which("gh"):
+        subprocess.run(["gh", "release", "download", tag, "-R", repo, "-p", name, "-O", str(out), "--clobber"], check=True)
+        return
+    raise SystemExit(f"{url}: not found. If {repo} is private, set GITHUB_TOKEN or sign in with the GitHub CLI.")
+
+
 def take(archive: Path, member: str, out: Path) -> str:
-    """Extract `member` (at the root or under one folder) to `out`, and the C header to include/;
-    returns the archive's BUILT_FROM."""
+    """Extract `member` (at the root or under one folder) to `out`, and the C header and the notices
+    of the software inside to their place; returns the archive's BUILT_FROM."""
 
     def pick(names, *wanted):
         for want in wanted:
@@ -51,6 +91,8 @@ def take(archive: Path, member: str, out: Path) -> str:
             shutil.copyfileobj(src, dst)
         with reader(pick(names, "cavs_mesh.h", "include/cavs_mesh.h")) as src:
             (LIBRARY / "include/cavs_mesh.h").write_bytes(src.read())
+        with reader(pick(names, "THIRD-PARTY-NOTICES.txt")) as src:
+            (LIBRARY / "THIRD-PARTY-NOTICES.txt").write_bytes(src.read())
         with reader(pick(names, "BUILT_FROM")) as src:
             return src.read().decode().strip()
 
@@ -95,6 +137,7 @@ def main() -> int:
     for name in {*names, *given} - set(spec["platforms"]):
         ap.error(f"natives.json has no platform {name}; it has {', '.join(spec['platforms'])}")
 
+    record = json.loads(RECORD.read_text()) if RECORD.exists() else {}
     for name in names:
         info = spec["platforms"][name]
         out = LIBRARY / "lib" / info["path"]
@@ -102,6 +145,7 @@ def main() -> int:
             print("IOS: skipped, it takes a Mac with Xcode")
             continue
         out.parent.mkdir(parents=True, exist_ok=True)
+        record.pop(name, None)
         if name in given:
             shutil.copy2(given[name], out)
             print(f"{name}: {given[name]} (not checked)")
@@ -110,8 +154,7 @@ def main() -> int:
                 archive = (args.source or Path(tmp)) / info["url"].rsplit("/", 1)[1]
                 if not args.source:
                     print(f"{name}: downloading {archive.name}")
-                    with urllib.request.urlopen(info["url"]) as r, archive.open("wb") as f:
-                        shutil.copyfileobj(r, f)
+                    download(info["url"], archive)
                 got = sha256(archive)
                 if got != info["sha256"]:
                     print(f"{archive.name}: SHA-256 {got}, natives.json pins {info['sha256']}", file=sys.stderr)
@@ -124,6 +167,9 @@ def main() -> int:
         if name == "IOS":
             hide_ios_symbols(out)
         out.chmod(0o644 if out.suffix in (".a", ".dll") else 0o755)
+        if name not in given:
+            record[name] = [spec["built_from"], sha256(out)]
+        RECORD.write_text(json.dumps(record, indent=1) + "\n")
         print(f"{name}: {out.relative_to(ROOT)} ({out.stat().st_size / (1 << 20):.0f} MB)")
     return 0
 

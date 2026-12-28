@@ -26,6 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python scripts/fetch-natives.py --platform ${{ matrix.platform }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: python scripts/bundle-model.py smollm-135m --out build/bundle
       - run: >
           cmake -S tests/core -B tests/build

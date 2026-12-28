@@ -80,9 +80,7 @@ const NativeApi* NativeApi::Load(const std::string&, const LibraryLoader&, Error
 		A->Speak = &cavs_mesh_speak;
 		A->Segment = &cavs_mesh_segment;
 		A->Infer = &cavs_mesh_infer;
-#if defined(CAV_HAS_DECIDE) && CAV_HAS_DECIDE
 		A->Decide = &cavs_mesh_decide;
-#endif
 		return A;
 	}();
 	return Api;

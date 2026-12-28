@@ -15,8 +15,7 @@ public class CavRuntimeLibrary : ModuleRules
 	{
 		Type = ModuleType.External;
 
-		string IncludeDir = Path.Combine(ModuleDirectory, "include");
-		PublicSystemIncludePaths.Add(IncludeDir);
+		PublicSystemIncludePaths.Add(Path.Combine(ModuleDirectory, "include"));
 
 		bool bStatic = Target.Platform == UnrealTargetPlatform.IOS;
 		PublicDefinitions.Add("CAV_STATIC_RUNTIME=" + (bStatic ? "1" : "0"));
@@ -49,11 +48,6 @@ public class CavRuntimeLibrary : ModuleRules
 			PublicAdditionalLibraries.Add(Library("IOS", "libmesh_ffi.a"));
 			PublicFrameworks.AddRange(new string[] { "Foundation", "CoreFoundation", "CoreGraphics", "Metal", "QuartzCore", "Security" });
 			PublicSystemLibraries.AddRange(new string[] { "objc", "iconv" });
-
-			// Linked statically, a function the library lacks would not link: the header that
-			// comes with the library says whether it has the one added in runtime 0.10.0.
-			string Header = File.ReadAllText(Path.Combine(IncludeDir, "cavs_mesh.h"));
-			PublicDefinitions.Add("CAV_HAS_DECIDE=" + (Header.Contains("cavs_mesh_decide(") ? "1" : "0"));
 		}
 	}
 

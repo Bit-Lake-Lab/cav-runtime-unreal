@@ -419,7 +419,7 @@ struct CAVRUNTIME_API FCavAnswer
 	UPROPERTY(BlueprintReadOnly, Category = "CAV Runtime")
 	float Confidence = 0.0f;
 
-	/** Of every option of a choice, by its name; of every level of a score, by its number. */
+	/** Of every option of a choice, by its name; of every level of a score, by its name. */
 	UPROPERTY(BlueprintReadOnly, Category = "CAV Runtime")
 	TMap<FString, float> Probabilities;
 

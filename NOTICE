@@ -9,3 +9,5 @@ Apache License, Version 2.0 (see LICENSE).
 The CAV Runtime binaries (libmesh_ffi.dylib, libmesh_ffi.so, mesh_ffi.dll,
 libmesh_ffi.a) that a release of the plugin carries are not covered by the
 Apache License. Their terms are in LICENSE-BINARIES.md.
+They include third-party software, listed with its licences in
+Source/ThirdParty/CavRuntimeLibrary/THIRD-PARTY-NOTICES.txt.

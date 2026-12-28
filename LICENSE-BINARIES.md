@@ -26,4 +26,7 @@ with this plugin.
 The C header `cavs_mesh.h` describes the runtime's interface so that this plugin, and your own
 code, can call it.
 
+The third-party software inside them, and its licences, are in
+[THIRD-PARTY-NOTICES.txt](Source/ThirdParty/CavRuntimeLibrary/THIRD-PARTY-NOTICES.txt).
+
 The full terms will be written after that review.

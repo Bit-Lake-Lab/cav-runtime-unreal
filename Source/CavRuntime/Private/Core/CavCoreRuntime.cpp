@@ -439,10 +439,7 @@ private:
 		if (bMissing)
 		{
 			Out.Failure.Code = "MESH-E-UNSUPPORTED";
-			Out.Failure.Message = Q.Operation == Op::Decide
-				? "typed decisions need CAV Runtime 0.10.0 or later; this library is "
-				: "this CAV Runtime library does not have the call; it is ";
-			Out.Failure.Message += Api->Version();
+			Out.Failure.Message = "this CAV Runtime library does not have the call; it is " + std::string(Api->Version());
 			return Out;
 		}
 		const std::string ErrText = Take(Err);

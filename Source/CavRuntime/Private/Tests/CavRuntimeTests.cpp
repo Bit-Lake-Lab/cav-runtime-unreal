@@ -164,12 +164,24 @@ bool FCavChatTest::RunTest(const FString& Parameters)
 			Request.Messages.Emplace(TEXT("user"), TEXT("Say hello."));
 			Request.MaxTokens = 16;
 			Playing->Cav->Chat(Model, Request, FCavOnChat::CreateLambda(
-				[this, Weak](const FCavChatResponse& Response, const FCavError& ChatError)
+				[this, Weak, Model](const FCavChatResponse& Response, const FCavError& ChatError)
 				{
 					TestFalse(TEXT("the chat ends well"), ChatError.IsError());
 					TestFalse(TEXT("there is an answer"), Response.Text.IsEmpty());
 					TestEqual(TEXT("the pieces make the answer"), Weak.Pin()->Text, Response.Text);
-					Weak.Pin()->bDone = true;
+					FCavDecideRequest Decision;
+					Decision.State = TEXT("The player draws a sword.");
+					FCavQuestion& Question = Decision.Questions.AddDefaulted_GetRef();
+					Question.Id = TEXT("act");
+					Question.Options = {FCavOption(TEXT("fight")), FCavOption(TEXT("flee"))};
+					Weak.Pin()->Cav->Decide(Model, Decision, FCavOnDecided::CreateLambda(
+						[this, Weak](const FCavDecideResponse& Decided, const FCavError& DecideError)
+						{
+							TestFalse(FString::Printf(TEXT("it decides (%s)"), *DecideError.Message), DecideError.IsError());
+							const FCavAnswer* const Answer = Decided.Find(TEXT("act"));
+							TestTrue(TEXT("one of the options"), Answer && (Answer->Choice == TEXT("fight") || Answer->Choice == TEXT("flee")));
+							Weak.Pin()->bDone = true;
+						}));
 				}),
 				FCavOnText::CreateLambda([Weak](const FString& Piece) { Weak.Pin()->Text += Piece; }));
 		}));

@@ -110,13 +110,14 @@ int main(int ArgC, char** ArgV)
 			EXPECT(D.Answers[0].Choice == "angry" && D.Answers[0].Probabilities.size() == 2 && D.Answers[0].Confidence == 0.8);
 			EXPECT(D.Answers[1].Type == QuestionType::Noul && D.Answers[1].Noul == 0.25);
 			EXPECT(D.Answers[2].Type == QuestionType::Score && D.Answers[2].Score == 1.7);
+			EXPECT(D.Answers[2].Probabilities.size() == 3 && D.Answers[2].Probabilities[2].first == "high");
 			EXPECT(D.Answers[3].Choices.size() == 2);
 			EXPECT(D.Answers[4].Entities.size() == 1 && D.Answers[4].Entities[0].Text == "Ana");
 		}
 		else
 		{
 			EXPECT(R.Failure.Code == "MESH-E-UNSUPPORTED");
-			EXPECT(R.Failure.Message.find("0.10.0") != std::string::npos && R.Failure.Message.find("0.0.0-fake") != std::string::npos);
+			EXPECT(R.Failure.Message.find("0.0.0-fake") != std::string::npos);
 		}
 		const Reply Embedded = CallAndWait(*C, Op::Embed, "m");
 		EXPECT(EmbeddingsFromJson(*Embedded.Value)[0][0] == 0.001f);

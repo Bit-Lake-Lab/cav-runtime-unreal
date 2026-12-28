@@ -347,7 +347,9 @@ DecideResponse DecideResponse::FromJson(const Json& In)
 		One.Confidence = A["confidence"].AsDouble();
 		for (const Json::Member& P : A["probabilities"].GetMembers())
 		{
-			One.Probabilities.emplace_back(P.first, P.second.AsDouble());
+			// A score's are by the number of the level, and the legend has the levels' names.
+			const Json& Level = A["legend"][P.first.c_str()];
+			One.Probabilities.emplace_back(Level.IsString() ? Level.AsString() : P.first, P.second.AsDouble());
 		}
 		for (const Json& E : A["entities"].GetItems())
 		{

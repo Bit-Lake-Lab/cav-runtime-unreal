@@ -25,7 +25,7 @@ WHEN = (2026, 1, 1, 0, 0, 0)  # the same files make the same archive
 def plugin_files() -> list[Path]:
     files = [ROOT / name for name in FILES]
     for folder in FOLDERS:
-        files += [p for p in (ROOT / folder).rglob("*") if p.is_file() and p.name != ".DS_Store"]
+        files += [p for p in (ROOT / folder).rglob("*") if p.is_file() and p.name not in (".DS_Store", "fetched.json")]
     return sorted(files)
 
 
@@ -39,12 +39,12 @@ def main() -> int:
             ap.error(f"--engine takes a version such as 5.9, not {engine}")
 
     natives = json.loads((ROOT / "natives.json").read_text())
+    record = ROOT / LIBRARY / "lib/fetched.json"
+    fetched = json.loads(record.read_text()) if record.exists() else {}
     for name, info in natives["platforms"].items():
         library = ROOT / LIBRARY / "lib" / info["path"]
-        if not library.is_file():
-            raise SystemExit(f"{name}: {library.relative_to(ROOT)} is missing; run scripts/fetch-natives.py (iOS takes a Mac)")
-        if natives["runtime"].encode() not in library.read_bytes():
-            raise SystemExit(f"{name}: the library in lib/ is not runtime {natives['runtime']}; run scripts/fetch-natives.py")
+        if not library.is_file() or fetched.get(name) != [natives["built_from"], hashlib.sha256(library.read_bytes()).hexdigest()]:
+            raise SystemExit(f"{name}: lib/ does not have the library natives.json names; run scripts/fetch-natives.py (iOS takes a Mac)")
 
     descriptor = json.loads((ROOT / "CavRuntime.uplugin").read_text())
     args.out.mkdir(parents=True, exist_ok=True)

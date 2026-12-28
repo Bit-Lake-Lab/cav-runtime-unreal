@@ -14,7 +14,8 @@ source, so the project needs a C++ toolchain; a Blueprint-only project gets one 
 class.
 
 This repository does not have the native libraries. In a copy of it, run
-`python3 scripts/fetch-natives.py` first.
+`python3 scripts/fetch-natives.py` first. While the repository is private, that takes a token in
+`GITHUB_TOKEN`, or the GitHub CLI signed in.
 
 ## Use
 
@@ -57,15 +58,21 @@ Question.Options = {FCavOption(TEXT("trade")), FCavOption(TEXT("attack")), FCavO
 Cav->Decide(Model, Request, FCavOnDecided::CreateUObject(this, &AMyNpc::OnDecided));   // Response.Find("action")->Choice
 ```
 
-It needs CAV Runtime 0.10.0 and a model made for it. With the 0.9.22 of this version it ends with
-an error that says so.
+Each option gets a probability and no text is written. Entities and
+several options at once take a model made for them.
+
+Decide with `tev1-0.8b`, the catalog's model made to decide (834 MB, Apache-2.0). Chat models
+answer too, but a small one is no judge: in our trials `smollm-135m` chose the first option
+whatever the situation was, and said it was 95 % sure. Try your own questions, with the options in
+several orders, and look at the confidence before you act on an answer.
 
 ## Example
 
 [Examples/NpcDemo](Examples/NpcDemo) is a blacksmith who answers as the model writes and decides
 what to do. Open `NpcDemo.uproject`, press Play, and talk to him with the keys 1, 2 and 3. It has
-no assets: the character is `TalkingNpc.cpp`. Set its `DecideModel` when you have a runtime and a
-model that decide.
+no assets: the character is `TalkingNpc.cpp`. `ChatModel` and `DecideModel` are properties of
+his: he talks with `smollm-135m`, the smallest, and decides with `tev1-0.8b`, so the first run
+downloads about 0.9 GB.
 
 ## Models
 
@@ -97,7 +104,7 @@ ship it.
 | Linux x64 and arm64 (glibc 2.28+) | tested with the real runtime, in containers | not built with Unreal |
 | Windows x64 | tested by the CI with the real runtime | not built with Unreal |
 | Android arm64 (API 26+) | compiled, not run | not built with Unreal |
-| iOS arm64 (15+) | compiled and linked, not run | not built with Unreal |
+| iOS arm64 (15+) | tested on the simulator; for devices, compiled and linked, not run | not built with Unreal |
 
 Unreal may ask for a newer system than the runtime does. There is no library for Intel Macs, for
 the iOS simulator or for consoles: on an Intel Mac, calls end with an error.
@@ -169,4 +176,6 @@ that version of the engine.
 ## Licence
 
 The code is under the [Apache License 2.0](LICENSE). The CAV Runtime libraries have
-[their own terms](LICENSE-BINARIES.md), still a draft.
+[their own terms](LICENSE-BINARIES.md), still a draft, and include the software listed, with its
+licences, in [THIRD-PARTY-NOTICES.txt](Source/ThirdParty/CavRuntimeLibrary/THIRD-PARTY-NOTICES.txt):
+your game must carry those notices too.

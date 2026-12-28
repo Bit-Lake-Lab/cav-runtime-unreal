@@ -3,7 +3,7 @@
 // The real runtime with a small model, which it downloads the first time.
 //   test_runtime <library> <data folder> [bundle folder]
 // The bundle comes from scripts/bundle-model.py smollm-135m.
-// CAV_TEST_DECIDE_MODEL names a model that decides, for a library of 0.10.0 or later.
+// CAV_TEST_DECIDE_MODEL names another model to decide with, besides the chat model.
 
 #include "CavCoreBundle.h"
 #include "CavCoreTypes.h"
@@ -125,6 +125,82 @@ static void TestBundle(const char* Library, const std::string& Dir, const std::s
 	std::map<std::string, std::string> Aliases;
 	Error E;
 	EXPECT(!InstallBundle(Evil, Dir + "/evil", Source, Aliases, E) && E.Code == "CAV-E-BUNDLE" && Ignored == 0);
+}
+
+static std::string DecideJson(std::vector<Question> Questions)
+{
+	DecideRequest Q;
+	Q.State = "The player draws a sword in front of the guard.";
+	Q.Questions = std::move(Questions);
+	std::string Out;
+	Error E;
+	EXPECT(Q.ToJson(Out, E));
+	return Out;
+}
+
+/** Whether they are probabilities of exactly these options. */
+static bool AreOver(const Answer& A, const std::vector<std::string>& Options)
+{
+	double Sum = 0.0;
+	std::size_t Known = 0;
+	for (const auto& P : A.Probabilities)
+	{
+		Sum += P.second;
+		for (const std::string& Option : Options)
+		{
+			Known += P.first == Option ? 1 : 0;
+		}
+	}
+	return A.Probabilities.size() == Options.size() && Known == Options.size() && Sum > 0.99 && Sum < 1.01;
+}
+
+static void TestDecide(Client& C, const char* Name)
+{
+	const Reply R = CallAndWait(C, Op::Decide, Name, DecideJson({
+		Question{"act", QuestionType::Choice, "What does the guard do?", {{"flee", "He runs"}, {"fight", ""}, {"talk", ""}}, false},
+		Question{"danger", QuestionType::Noul, "Is the guard in danger?", {}, false},
+		Question{"anger", QuestionType::Score, "How angry is he?", {{"calm", ""}, {"annoyed", ""}, {"furious", ""}}, false}}));
+	std::printf("decide with %s: %s\n", Name, R.IsOk() ? R.Raw.c_str() : R.Failure.Message.c_str());
+	EXPECT(R.IsOk());
+	if (!R.IsOk())
+	{
+		return;
+	}
+	int Seen = 0;
+	for (const Answer& A : DecideResponse::FromJson(*R.Value).Answers)
+	{
+		if (A.Id == "act")
+		{
+			++Seen;
+			double Best = 0.0;
+			std::string Likeliest;
+			for (const auto& P : A.Probabilities)
+			{
+				if (P.second > Best)
+				{
+					Best = P.second;
+					Likeliest = P.first;
+				}
+			}
+			EXPECT(A.Type == QuestionType::Choice && AreOver(A, {"flee", "fight", "talk"}) && A.Choice == Likeliest);
+			EXPECT(A.Confidence >= 0.0 && A.Confidence <= 1.0);
+		}
+		else if (A.Id == "danger")
+		{
+			++Seen;
+			EXPECT(A.Type == QuestionType::Noul && A.Noul > 0.0 && A.Noul < 1.0);
+		}
+		else if (A.Id == "anger")
+		{
+			++Seen;
+			EXPECT(A.Type == QuestionType::Score && AreOver(A, {"calm", "annoyed", "furious"}) && A.Score >= 0.0 && A.Score <= 2.0);
+		}
+	}
+	EXPECT(Seen == 3);
+
+	// A choice with nothing to choose among.
+	const Reply Invalid = CallAndWait(C, Op::Decide, Name, DecideJson({Question{"act", QuestionType::Choice, "", {}, false}}));
+	EXPECT(Invalid.Failure.Code == "MESH-E-INVALID" && Invalid.Failure.Message.find("act") != std::string::npos);
 }
 
 int main(int ArgC, char** ArgV)
@@ -272,28 +348,29 @@ int main(int ArgC, char** ArgV)
 	EXPECT(Offered.IsOk() && CatalogFromJson(*Offered.Value).size() > 100);
 	EXPECT(CallAndWait(*C, Op::License, Model).IsOk());
 
-	{ // Typed decisions: the model's answer, or a clear error.
-		DecideRequest Q;
-		Q.State = "The player draws a sword in front of the guard.";
-		Q.Questions.push_back(Question{"act", QuestionType::Choice, "What does the guard do?", {{"flee", ""}, {"fight", ""}, {"talk", ""}}, false});
-		Q.Questions.push_back(Question{"danger", QuestionType::Noul, "Is the guard in danger?", {}, false});
-		std::string Body;
-		EXPECT(Q.ToJson(Body, E));
-		const char* const Decider = std::getenv("CAV_TEST_DECIDE_MODEL");
-		if (Decider)
-		{
-			const Reply Ready = CallAndWait(*C, Op::EnsureModel, Decider);
-			EXPECT(Ready.IsOk());
-			const Reply R = CallAndWait(*C, Op::Decide, Decider, Body);
-			std::printf("decide: %s\n", R.IsOk() ? R.Raw.c_str() : R.Failure.Message.c_str());
-			EXPECT(R.IsOk() && DecideResponse::FromJson(*R.Value).Answers.size() == 2);
-		}
-		else
-		{
-			const Reply R = CallAndWait(*C, Op::Decide, Model, Body);
-			std::printf("decide with a chat model: %s\n", R.IsOk() ? R.Raw.c_str() : R.Failure.Message.c_str());
-			EXPECT(R.IsOk() || !R.Failure.Message.empty());
-		}
+	TestDecide(*C, Model);
+	if (const char* const Decider = std::getenv("CAV_TEST_DECIDE_MODEL"))
+	{
+		EXPECT(CallAndWait(*C, Op::EnsureModel, Decider).IsOk());
+		TestDecide(*C, Decider);
+	}
+
+	{ // The NPC talks and decides at once, with one model.
+		bool bSaid = false;
+		bool bDecided = false;
+		Handlers Says;
+		Says.OnDone = [&](const Reply& R) { bSaid = R.IsOk(); };
+		Handlers Decides;
+		Decides.OnDone = [&](const Reply& R) { bDecided = R.IsOk(); };
+		Request Q;
+		Q.Operation = Op::Chat;
+		Q.A = Model;
+		Q.B = ChatJson("Say hello.", 24);
+		C->Start(Q, Says);
+		Q.Operation = Op::Decide;
+		Q.B = DecideJson({Question{"act", QuestionType::Choice, "", {{"stay", ""}, {"go", ""}}, false}});
+		C->Start(Q, Decides);
+		EXPECT(PumpUntil(*C, [&]() { return bSaid && bDecided; }));
 	}
 
 	EXPECT((*CallAndWait(*C, Op::Unload, Model).Value)["unloaded"].AsBool());
