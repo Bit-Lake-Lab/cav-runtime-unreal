@@ -7,8 +7,8 @@
     python3 scripts/fetch-natives.py --from DIR            # archives already downloaded
     python3 scripts/fetch-natives.py --use Mac=PATH        # a library built elsewhere, unchecked
 
-While the repository that has them is private, downloading takes a token that can read it, in
-GITHUB_TOKEN or GH_TOKEN, or the GitHub CLI signed in.
+From a copy of the release that is not public, it uses the token in GITHUB_TOKEN or GH_TOKEN, or
+the GitHub CLI.
 
 The iOS library is static. It is linked into the game's executable, so its symbols other than
 the C API (it carries SQLite and Zstandard, as other plugins may) are hidden here first. That

@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = "Source/ThirdParty/CavRuntimeLibrary"
 FILES = ["README.md", "CHANGELOG.md", "LICENSE", "LICENSE-BINARIES.md", "NOTICE", "natives.json", "scripts/bundle-model.py"]
-FOLDERS = ["Config", "Resources", "Source"]
+FOLDERS = ["Config", "docs", "Resources", "Source"]
 WHEN = (2026, 1, 1, 0, 0, 0)  # the same files make the same archive
 
 

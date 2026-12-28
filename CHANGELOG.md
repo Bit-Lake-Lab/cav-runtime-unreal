@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 - 2026-12-28
+
+- The repository is now `cav-runtime-unreal`. The plugin is still `CavRuntime`.
+- `scripts/bundle-model.py --converted` ships models converted with CavChat, alone or with the catalog's. The new guide
+  is in `docs/converted-models.md`.
+- The terms of the CAV Runtime libraries are final. The libraries are the same, of CAV Runtime 0.10.0.
+
+The plugin has still not been built with Unreal Engine.
+
 ## 0.1.0 - 2026-12-28
 
 First version, with CAV Runtime 0.10.0. It has not been built with Unreal Engine yet.

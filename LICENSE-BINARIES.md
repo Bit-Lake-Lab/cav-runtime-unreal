@@ -1,9 +1,5 @@
 # CAV Runtime binaries
 
-> **DRAFT — terms to be confirmed by Bit Lake Lab (legal review).** Nothing in this file is
-> final. Until it is, ask Bit Lake Lab before you redistribute the binaries in any way not
-> described below.
-
 The source code in this repository is licensed under the Apache License 2.0 ([LICENSE](LICENSE)).
 That licence does **not** cover the prebuilt CAV Runtime binaries, which are not in the repository:
 `scripts/fetch-natives.py` brings them, and a release of the plugin carries them in
@@ -28,5 +24,3 @@ code, can call it.
 
 The third-party software inside them, and its licences, are in
 [THIRD-PARTY-NOTICES.txt](Source/ThirdParty/CavRuntimeLibrary/THIRD-PARTY-NOTICES.txt).
-
-The full terms will be written after that review.

@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Bit Lake Lab LLC. Licensed under the Apache License, Version 2.0.
 //
 // The real runtime with a small model, which it downloads the first time.
-//   test_runtime <library> <data folder> [bundle folder]
-// The bundle comes from scripts/bundle-model.py smollm-135m.
+//   test_runtime <library> <data folder> [bundle folder...]
+// The bundles come from scripts/bundle-model.py: of the catalog, converted with CavChat, or both.
 // CAV_TEST_DECIDE_MODEL names another model to decide with, besides the chat model.
 
 #include "CavCoreBundle.h"
@@ -84,49 +84,6 @@ static BundleFiles PlainFiles(const std::string& Bundle, int& Copies)
 	return F;
 }
 
-static void TestBundle(const char* Library, const std::string& Dir, const std::string& Bundle)
-{
-	fs::remove_all(Dir);
-	fs::create_directories(Dir + "/bundled/old-version");
-	std::ofstream(Dir + "/bundled/current") << "old-version";
-	int Copies = 0;
-	RuntimeConfig C = Config(Library, Dir);
-	C.Catalog = "http://127.0.0.1:9/v1/models/catalog"; // no network: nothing answers there
-	C.Prepare = [&](RuntimeConfig& In, Error& Out)
-	{ return InstallBundle(PlainFiles(Bundle, Copies), Dir + "/bundled", In.Source, In.Aliases, Out); };
-	for (int Launch = 0; Launch < 2; ++Launch)
-	{
-		Copies = 0;
-		Error E;
-		auto Player = Client::Create(C, E);
-		const Reply Ready = CallAndWait(*Player, Op::EnsureModel, Model);
-		if (!Ready.IsOk())
-		{
-			std::printf("bundle: %s %s\n", Ready.Failure.Code.c_str(), Ready.Failure.Message.c_str());
-		}
-		EXPECT(Ready.IsOk());
-		EXPECT(Ready.IsOk() && ReadyModel::FromJson(*Ready.Value).BytesFetched == 0);
-		EXPECT(CallAndWait(*Player, Op::Chat, Model, ChatJson("Say hello.", 8)).IsOk());
-		EXPECT(Launch == 0 ? Copies > 100 : Copies == 0);
-		Player.reset();
-		EXPECT(Client::WaitForAllClosed(20000));
-	}
-	EXPECT(!fs::exists(Dir + "/bundled/old-version"));
-
-	// A manifest that points outside the bundle is refused.
-	int Ignored = 0;
-	BundleFiles Evil = PlainFiles(Bundle, Ignored);
-	Evil.ReadSource = [](const std::string&, std::string& Out)
-	{
-		Out = R"({"format":1,"id":"x","source":"repo","models":[],"files":[{"path":"../../evil","bytes":1}]})";
-		return true;
-	};
-	std::string Source;
-	std::map<std::string, std::string> Aliases;
-	Error E;
-	EXPECT(!InstallBundle(Evil, Dir + "/evil", Source, Aliases, E) && E.Code == "CAV-E-BUNDLE" && Ignored == 0);
-}
-
 static std::string DecideJson(std::vector<Question> Questions)
 {
 	DecideRequest Q;
@@ -201,6 +158,56 @@ static void TestDecide(Client& C, const char* Name)
 	// A choice with nothing to choose among.
 	const Reply Invalid = CallAndWait(C, Op::Decide, Name, DecideJson({Question{"act", QuestionType::Choice, "", {}, false}}));
 	EXPECT(Invalid.Failure.Code == "MESH-E-INVALID" && Invalid.Failure.Message.find("act") != std::string::npos);
+}
+
+static void TestBundle(const char* Library, const std::string& Dir, const std::string& Bundle)
+{
+	std::string Text;
+	Json Manifest;
+	std::string Why;
+	EXPECT(ReadAll(Bundle + "/bundle.json", Text) && Json::Parse(Text, Manifest, Why) && Manifest["models"].Size() > 0);
+	const int Files = static_cast<int>(Manifest["files"].Size());
+	fs::remove_all(Dir);
+	fs::create_directories(Dir + "/bundled/old-version");
+	std::ofstream(Dir + "/bundled/current") << "old-version";
+	int Copies = 0;
+	RuntimeConfig C = Config(Library, Dir);
+	C.Catalog = "http://127.0.0.1:9/v1/models/catalog"; // no network: nothing answers there
+	C.Prepare = [&](RuntimeConfig& In, Error& Out)
+	{ return InstallBundle(PlainFiles(Bundle, Copies), Dir + "/bundled", In.Source, In.Aliases, Out); };
+	for (int Launch = 0; Launch < 2; ++Launch)
+	{
+		Copies = 0;
+		Error E;
+		auto Player = Client::Create(C, E);
+		for (const Json& Shipped : Manifest["models"].GetItems())
+		{
+			const char* const Name = Shipped["id"].AsString().c_str();
+			const Reply Ready = CallAndWait(*Player, Op::EnsureModel, Name);
+			std::printf("bundle: %s %s\n", Name, Ready.IsOk() ? "ready" : Ready.Failure.Message.c_str());
+			EXPECT(Ready.IsOk() && ReadyModel::FromJson(*Ready.Value).BytesFetched == 0);
+			const Reply Said = CallAndWait(*Player, Op::Chat, Name, ChatJson("Say hello.", 8));
+			EXPECT(Said.IsOk() && !ChatResponse::FromJson(*Said.Value).Text.empty());
+			TestDecide(*Player, Name);
+		}
+		EXPECT(Copies == (Launch == 0 ? Files : 0));
+		Player.reset();
+		EXPECT(Client::WaitForAllClosed(20000));
+	}
+	EXPECT(!fs::exists(Dir + "/bundled/old-version"));
+
+	// A manifest that points outside the bundle is refused.
+	int Ignored = 0;
+	BundleFiles Evil = PlainFiles(Bundle, Ignored);
+	Evil.ReadSource = [](const std::string&, std::string& Out)
+	{
+		Out = R"({"format":1,"id":"x","source":"repo","models":[],"files":[{"path":"../../evil","bytes":1}]})";
+		return true;
+	};
+	std::string Source;
+	std::map<std::string, std::string> Aliases;
+	Error E;
+	EXPECT(!InstallBundle(Evil, Dir + "/evil", Source, Aliases, E) && E.Code == "CAV-E-BUNDLE" && Ignored == 0);
 }
 
 int main(int ArgC, char** ArgV)
@@ -394,11 +401,11 @@ int main(int ArgC, char** ArgV)
 	C.reset();
 	EXPECT(Client::WaitForAllClosed(20000));
 
-	if (ArgC > 3)
+	for (int I = 3; I < ArgC; ++I)
 	{
-		TestBundle(Library, Data + "/bundle", ArgV[3]);
+		TestBundle(Library, Data + "/bundle", ArgV[I]);
 	}
-	else
+	if (ArgC == 3)
 	{
 		std::printf("bundle: not tested, no folder given\n");
 	}
