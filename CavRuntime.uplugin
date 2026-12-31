@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 2,
-	"VersionName": "0.1.1",
+	"VersionName": "0.1.2",
 	"FriendlyName": "CAV Runtime",
 	"Description": "AI models inside the game, on the player's machine: streaming chat, typed decisions, embeddings, speech to text and text to speech.",
 	"Category": "AI",
